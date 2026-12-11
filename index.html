@@ -58,20 +58,29 @@
             input, select, textarea { font-size: 16px !important; }
         }
 
+        /* 120fps GPU-friendly containment & animations */
+        .pin-card {
+            contain: layout style;
+            transform: translateZ(0);
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease;
+        }
+        @media (hover: hover) {
+            .pin-card:hover { transform: translate3d(0, -2px, 0); }
+        }
+
         @keyframes stepIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translate3d(0, 8px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         .step-animate {
-            animation: stepIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: stepIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
     </style>
 </head>
 <body class="bg-slate-100/80 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-[100dvh] flex flex-col font-sans transition-colors duration-200 selection:bg-emerald-200 dark:selection:bg-emerald-900">
 
-    <!-- Unified Launch Splash + Onboarding Overlay (Synced Minimal Design) -->
+    <!-- Unified Launch Splash + Onboarding Overlay -->
     <div id="launchOverlay" class="fixed inset-0 z-[95] bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 hidden transition-opacity duration-300">
-        <!-- Phase 1: Minimal 2.5s Launch Mark (Fresh Open Only) -->
         <div id="launchSplashView" onclick="app.dismissSplash()" class="text-center space-y-4 cursor-pointer max-w-xs step-animate hidden">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-900 text-white flex items-center justify-center shadow-lg shadow-emerald-950/20">
                 <span class="text-2xl font-extrabold tracking-tight">Q</span>
@@ -81,11 +90,10 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400">Mistake Pinboard &amp; AI Practice</p>
             </div>
             <div class="inline-block px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
-                v3.1.0
+                v3.2.0
             </div>
         </div>
 
-        <!-- Phase 2: Synced 3-Step Onboarding -->
         <div id="onboardingView" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-3xl shadow-xl p-6 sm:p-7 flex flex-col justify-between min-h-[390px] max-h-[86dvh] overflow-y-auto hidden step-animate">
             <div class="flex justify-between items-center">
                 <div class="flex items-center gap-2">
@@ -104,15 +112,15 @@
                     <i data-lucide="layout-grid" class="w-7 h-7"></i>
                 </div>
                 <h2 class="text-lg font-bold">Pin Mistakes Like Slides</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Browse your errors on a Pinterest-style pinboard, swipe through study slides, and drill full-screen until mastered.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Browse your errors on a 120fps Pinterest-style pinboard, swipe through study slides, and drill full-screen until mastered.</p>
             </div>
 
             <div id="obSlide-2" class="my-auto py-6 text-center space-y-3.5 hidden step-animate">
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
                     <i data-lucide="sparkles" class="w-7 h-7"></i>
                 </div>
-                <h2 class="text-lg font-bold">AI Scan, Local OCR &amp; Practice</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Auto-scan with Gemini (20+ key auto-failover), extract text offline via Local OCR, or store prompts to generate unlimited similar questions.</p>
+                <h2 class="text-lg font-bold">Multi-AI, Local OCR &amp; Practice</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Rotate across Gemini, OpenRouter, Groq, Mistral, or local Ollama—or use offline Local OCR and generate similar questions until satisfied.</p>
             </div>
 
             <div id="obSlide-3" class="my-auto py-6 text-center space-y-3.5 hidden step-animate">
@@ -123,7 +131,7 @@
                 <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Compressed WebP photos and dual-layer IndexedDB backups keep your library fast and safe on iPhone, Android, and Desktop.</p>
             </div>
 
-            <button type="button" id="obNextBtn" onclick="app.nextOnboardingSlide()" class="w-full py-3.5 min-h-[48px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm active:scale-95 transition">
+            <button type="button" id="obNextBtn" onclick="app.nextOnboardingSlide()" class="w-full py-3.5 min-h-[48px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm active:scale-95 transition-transform">
                 Next →
             </button>
         </div>
@@ -132,16 +140,16 @@
     <!-- Toast Container -->
     <div id="toastContainer" aria-live="polite" class="fixed top-4 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- Top Navigation Bar (Clean & Spacious) -->
+    <header class="bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
 
-            <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 md:flex-initial">
                 <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-900 text-white flex items-center justify-center font-bold shadow-sm">
                     <i data-lucide="calculator" class="w-5 h-5"></i>
                 </div>
                 <select id="subjectFilter" aria-label="Filter by subject" onchange="app.setSubject(this.value)"
-                        class="bg-emerald-900 text-white font-semibold text-sm rounded-xl px-3 py-2 min-h-[42px] focus:ring-2 focus:ring-emerald-500 outline-none cursor-pointer truncate max-w-[155px] sm:max-w-none">
+                        class="bg-emerald-900 text-white font-semibold text-sm rounded-xl px-3.5 py-2 min-h-[42px] focus:ring-2 focus:ring-emerald-500 outline-none cursor-pointer truncate max-w-[220px] sm:max-w-none">
                     <option value="All">All Subjects</option>
                     <option value="Math" selected>📐 Math Tracker</option>
                     <option value="Physics">⚡ Physics</option>
@@ -152,44 +160,41 @@
             </div>
 
             <div class="hidden md:flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 text-xs font-semibold">
-                <button type="button" onclick="app.setView('cards')" id="viewBtn-cards" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 shadow-xs">
+                <button type="button" onclick="app.setView('cards')" id="viewBtn-cards" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition bg-white dark:bg-slate-700 shadow-xs">
                     <i data-lucide="layout-grid" class="w-4 h-4"></i> Pinboard
                 </button>
-                <button type="button" onclick="app.setView('table')" id="viewBtn-table" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900">
+                <button type="button" onclick="app.setView('table')" id="viewBtn-table" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900">
                     <i data-lucide="table" class="w-4 h-4"></i> Spreadsheet
                 </button>
-                <button type="button" onclick="app.setView('analytics')" id="viewBtn-analytics" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900">
+                <button type="button" onclick="app.setView('analytics')" id="viewBtn-analytics" class="px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900">
                     <i data-lucide="pie-chart" class="w-4 h-4"></i> Diagnostics
                 </button>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <span id="offlineBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
                     Offline
                 </span>
 
-                <button type="button" id="headerInstallBtn" aria-label="Install app" onclick="app.openInstallGuide()" class="border border-emerald-600/35 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-semibold text-xs px-3 py-2 min-h-[42px] rounded-xl flex items-center gap-1.5 active:scale-95 transition">
-                    <i data-lucide="download-cloud" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Get App</span>
-                </button>
-
-                <button type="button" onclick="app.startReviewSession()" class="hidden md:flex bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-semibold text-sm px-4 py-2 min-h-[42px] rounded-xl items-center gap-1.5 shadow-sm transition">
+                <button type="button" onclick="app.startReviewSession()" class="hidden md:flex bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-semibold text-sm px-4 py-2 min-h-[42px] rounded-xl items-center gap-1.5 shadow-sm transition-transform">
                     <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
                     <span>Drill (<span id="dueBadge">0</span>)</span>
                 </button>
 
-                <button type="button" onclick="app.openModal()" class="hidden md:flex bg-emerald-800 hover:bg-emerald-900 active:scale-95 text-white font-semibold text-sm px-4 py-2 min-h-[42px] rounded-xl items-center gap-1.5 shadow-sm transition">
+                <button type="button" onclick="app.openModal()" class="hidden md:flex bg-emerald-800 hover:bg-emerald-900 active:scale-95 text-white font-semibold text-sm px-4 py-2 min-h-[42px] rounded-xl items-center gap-1.5 shadow-sm transition-transform">
                     <i data-lucide="plus" class="w-5 h-5"></i>
                     <span>Add Pin</span>
                 </button>
 
-                <button type="button" onclick="app.toggleMobileLayout()" id="mobLayoutToggleBtn" aria-label="Switch Pinboard or Spreadsheet view" class="md:hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 p-2.5 min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center active:scale-95 transition">
+                <!-- Mobile View Toggle Only (Settings/Install are in Bottom Bar -> Controls) -->
+                <button type="button" onclick="app.toggleMobileLayout()" id="mobLayoutToggleBtn" aria-label="Switch Pinboard or Spreadsheet view" class="md:hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 p-2.5 min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center active:scale-95 transition-transform">
                     <i data-lucide="table" class="w-5 h-5"></i>
                 </button>
 
-                <button type="button" onclick="app.openSettings()" aria-label="Open System Controls" class="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm px-3 py-2 min-h-[42px] rounded-xl flex items-center gap-2 active:scale-95 transition">
+                <!-- Desktop Controls Button (Hidden on Mobile since Bottom Nav has Controls) -->
+                <button type="button" onclick="app.openSettings()" aria-label="Open System Controls" class="hidden md:flex border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm px-3 py-2 min-h-[42px] rounded-xl items-center gap-2 active:scale-95 transition-transform">
                     <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
-                    <span class="hidden sm:inline">Controls</span>
+                    <span>Controls</span>
                     <span id="apiKeyDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
                 </button>
             </div>
@@ -245,9 +250,10 @@
             </div>
         </div>
 
-        <!-- PINTEREST MASONRY PINBOARD -->
+        <!-- PINTEREST MASONRY PINBOARD (Incremental 120fps Rendering) -->
         <div id="cardsView" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4"></div>
-        <div id="pinLoadMoreWrap" class="hidden py-6 text-center">
+        <div id="pinSentinel" class="h-4 w-full"></div>
+        <div id="pinLoadMoreWrap" class="hidden py-4 text-center">
             <button type="button" onclick="app.loadMorePins()" class="px-5 py-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition">
                 Load More Pins...
             </button>
@@ -300,14 +306,14 @@
     </main>
 
     <!-- Mobile Thumb-Zone Bottom Navigation Bar -->
-    <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 safe-pb shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
+    <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 safe-pb shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
         <div class="grid grid-cols-5 items-center h-20 px-2">
-            <button type="button" onclick="app.setMobileTab('home')" id="mobNav-home" class="flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-emerald-700 dark:text-emerald-400 font-semibold active:scale-90 transition">
+            <button type="button" onclick="app.setMobileTab('home')" id="mobNav-home" class="flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-emerald-700 dark:text-emerald-400 font-semibold active:scale-90 transition-transform">
                 <i data-lucide="layout-grid" class="w-6 h-6"></i>
                 <span class="text-[11px]">Pinboard</span>
             </button>
 
-            <button type="button" onclick="app.startReviewSession()" id="mobNav-drill" class="relative flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 active:scale-90 transition">
+            <button type="button" onclick="app.startReviewSession()" id="mobNav-drill" class="relative flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 active:scale-90 transition-transform">
                 <div class="relative">
                     <i data-lucide="zap" class="w-6 h-6 text-amber-500"></i>
                     <span id="mobDueBadge" class="absolute -top-1.5 -right-3 bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full min-w-[19px] text-center leading-4 shadow-xs">0</span>
@@ -317,18 +323,21 @@
 
             <div class="flex justify-center">
                 <button type="button" onclick="app.openModal()" aria-label="Add Mistake Pin"
-                        class="w-16 h-16 -mt-8 rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-900 hover:brightness-110 active:scale-90 text-white shadow-xl shadow-emerald-900/40 flex items-center justify-center ring-4 ring-slate-100 dark:ring-slate-950 transition-all duration-150">
+                        class="w-16 h-16 -mt-8 rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-900 hover:brightness-110 active:scale-90 text-white shadow-xl shadow-emerald-900/40 flex items-center justify-center ring-4 ring-slate-100 dark:ring-slate-950 transition-transform duration-150">
                     <i data-lucide="plus" class="w-8 h-8 stroke-[2.6]"></i>
                 </button>
             </div>
 
-            <button type="button" onclick="app.setMobileTab('analytics')" id="mobNav-analytics" class="flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 active:scale-90 transition">
+            <button type="button" onclick="app.setMobileTab('analytics')" id="mobNav-analytics" class="flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 active:scale-90 transition-transform">
                 <i data-lucide="pie-chart" class="w-6 h-6"></i>
                 <span class="text-[11px] font-semibold">Stats</span>
             </button>
 
-            <button type="button" onclick="app.openSettings()" id="mobNav-system" class="flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 active:scale-90 transition">
-                <i data-lucide="sliders-horizontal" class="w-6 h-6"></i>
+            <button type="button" onclick="app.openSettings()" id="mobNav-system" class="relative flex flex-col items-center justify-center gap-1 py-2 rounded-2xl text-slate-500 dark:text-slate-400 active:scale-90 transition-transform">
+                <div class="relative">
+                    <i data-lucide="sliders-horizontal" class="w-6 h-6"></i>
+                    <span id="mobApiDot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-slate-400"></span>
+                </div>
                 <span class="text-[11px] font-semibold">Controls</span>
             </button>
         </div>
@@ -336,21 +345,21 @@
 
     <!-- FULL-SCREEN DRILL MODE -->
     <div id="drillModal" class="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex flex-col w-full h-full hidden">
-        <div class="safe-pt bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="safe-pt bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-xs font-bold px-3 py-1.5 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 rounded-full truncate" id="drillSubjectBadge">Math</span>
             </div>
 
             <div class="flex items-center gap-3">
                 <span class="text-xs sm:text-sm text-slate-500 font-mono font-bold" id="drillCounter">1 / 5</span>
-                <button type="button" onclick="app.closeDrill()" aria-label="Close Drill Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+                <button type="button" onclick="app.closeDrill()" aria-label="Close Drill Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-transform">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
         </div>
 
-        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800">
-            <div id="drillProgressBar" class="h-full bg-amber-500 transition-all duration-300" style="width: 20%"></div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="drillProgressBar" class="h-full w-full origin-left bg-amber-500 transition-transform duration-200" style="transform: scaleX(0.2)"></div>
         </div>
 
         <div class="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8 py-6">
@@ -373,22 +382,22 @@
             </div>
         </div>
 
-        <div class="safe-pb bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-4">
+        <div class="safe-pb bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-4">
             <div class="max-w-3xl mx-auto">
-                <button type="button" id="drillRevealBtn" onclick="app.revealDrill()" class="w-full py-4 min-h-[56px] bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white rounded-2xl font-bold text-base shadow-lg shadow-emerald-900/20 transition">
+                <button type="button" id="drillRevealBtn" onclick="app.revealDrill()" class="w-full py-4 min-h-[56px] bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white rounded-2xl font-bold text-base shadow-lg shadow-emerald-900/20 transition-transform">
                     Show Solution (Spacebar)
                 </button>
                 <div id="drillRatingBtns" class="grid grid-cols-3 gap-2.5 sm:gap-4 hidden">
-                    <button type="button" onclick="app.rateDrill('fail')" class="py-4 min-h-[56px] bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-200 rounded-2xl font-bold text-sm sm:text-base hover:bg-rose-200 active:scale-95 transition">❌ Failed</button>
-                    <button type="button" onclick="app.rateDrill('hard')" class="py-4 min-h-[56px] bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 rounded-2xl font-bold text-sm sm:text-base hover:bg-amber-200 active:scale-95 transition">⚠️ Hard</button>
-                    <button type="button" onclick="app.rateDrill('easy')" class="py-4 min-h-[56px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 rounded-2xl font-bold text-sm sm:text-base hover:bg-emerald-200 active:scale-95 transition">✅ Mastered</button>
+                    <button type="button" onclick="app.rateDrill('fail')" class="py-4 min-h-[56px] bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-200 rounded-2xl font-bold text-sm sm:text-base hover:bg-rose-200 active:scale-95 transition-transform">❌ Failed</button>
+                    <button type="button" onclick="app.rateDrill('hard')" class="py-4 min-h-[56px] bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 rounded-2xl font-bold text-sm sm:text-base hover:bg-amber-200 active:scale-95 transition-transform">⚠️ Hard</button>
+                    <button type="button" onclick="app.rateDrill('easy')" class="py-4 min-h-[56px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 rounded-2xl font-bold text-sm sm:text-base hover:bg-emerald-200 active:scale-95 transition-transform">✅ Mastered</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- MODAL: Centered Progressive 4-Step Mistake Logger Wizard -->
-    <div id="mistakeModal" class="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeModal()">
+    <div id="mistakeModal" class="fixed inset-0 z-40 bg-slate-950/65 flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeModal()">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xl rounded-3xl shadow-2xl flex flex-col max-h-[86dvh] overflow-hidden">
 
             <div class="px-5 pt-4 pb-3 border-b border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
@@ -428,16 +437,16 @@
                     <div id="wizardStep-1" class="step-animate space-y-4">
                         <div class="text-center space-y-1">
                             <div class="text-base font-bold">Snap or Paste Your Mistake</div>
-                            <p class="text-xs text-slate-500">Use Gemini AI to fill all steps, or run <b>Local OCR</b> offline with no API key.</p>
+                            <p class="text-xs text-slate-500">Use AI Auto-Fill (Gemini / OpenRouter / Groq / Mistral / Ollama) or <b>Local OCR</b> offline.</p>
                         </div>
 
                         <div class="bg-gradient-to-br from-emerald-900/10 via-teal-900/5 to-transparent border-2 border-dashed border-emerald-700/35 rounded-3xl p-4 sm:p-5 space-y-3.5 text-center">
                             <div class="flex flex-wrap justify-center gap-2">
-                                <label class="px-4 py-2.5 min-h-[44px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-2 active:scale-95 transition shadow-sm">
+                                <label class="px-4 py-2.5 min-h-[44px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-2 active:scale-95 transition-transform shadow-sm">
                                     <i data-lucide="camera" class="w-4 h-4"></i> Photo / Library
                                     <input type="file" id="inputImage" accept="image/*" onchange="app.handleImageUpload(event)" class="hidden">
                                 </label>
-                                <button type="button" id="removeImgBtn" onclick="app.clearImage()" class="px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-semibold hidden active:scale-95 transition">
+                                <button type="button" id="removeImgBtn" onclick="app.clearImage()" class="px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-semibold hidden active:scale-95 transition-transform">
                                     Remove
                                 </button>
                             </div>
@@ -445,18 +454,18 @@
 
                             <div id="imagePreviewContainer" class="hidden relative mx-auto max-w-sm">
                                 <img id="imagePreview" alt="Mistake preview" class="max-h-44 mx-auto rounded-2xl border border-slate-200 dark:border-slate-700 object-contain bg-black/5 cursor-pointer" onclick="app.openLightbox(this.src)">
-                                <div id="aiLoadingOverlay" class="absolute inset-0 bg-slate-900/85 backdrop-blur-xs rounded-2xl flex flex-col items-center justify-center text-white hidden p-4">
+                                <div id="aiLoadingOverlay" class="absolute inset-0 bg-slate-900/85 rounded-2xl flex flex-col items-center justify-center text-white hidden p-4">
                                     <i data-lucide="loader-2" class="w-7 h-7 animate-spin text-emerald-400 mb-2"></i>
                                     <span class="text-xs font-semibold text-emerald-200 text-center" id="aiStatusText">Processing...</span>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <button type="button" id="aiScanBtn" onclick="app.analyzeWithAI()" class="py-3 px-3 min-h-[46px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                                <button type="button" id="aiScanBtn" onclick="app.analyzeWithAI()" class="py-3 px-3 min-h-[46px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-transform">
                                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                                     <span>AI Auto-Fill</span>
                                 </button>
-                                <button type="button" id="localOcrBtn" onclick="app.runLocalOCR()" class="py-3 px-3 min-h-[46px] rounded-2xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition">
+                                <button type="button" id="localOcrBtn" onclick="app.runLocalOCR()" class="py-3 px-3 min-h-[46px] rounded-2xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition-transform">
                                     <i data-lucide="scan-text" class="w-4 h-4"></i>
                                     <span>Local OCR (No AI)</span>
                                 </button>
@@ -541,16 +550,16 @@
                 </div>
 
                 <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
-                    <button type="button" id="wizardPrevBtn" onclick="app.prevStep()" class="px-4 py-2.5 min-h-[46px] rounded-xl bg-slate-200/70 dark:bg-slate-800 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                    <button type="button" id="wizardPrevBtn" onclick="app.prevStep()" class="px-4 py-2.5 min-h-[46px] rounded-xl bg-slate-200/70 dark:bg-slate-800 font-semibold text-xs sm:text-sm active:scale-95 transition-transform">
                         Cancel
                     </button>
 
                     <div class="flex items-center gap-2">
-                        <button type="button" id="wizardNextBtn" onclick="app.nextStep()" class="px-5 py-2.5 min-h-[46px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition">
+                        <button type="button" id="wizardNextBtn" onclick="app.nextStep()" class="px-5 py-2.5 min-h-[46px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition-transform">
                             <span>Next Step</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
-                        <button type="submit" id="wizardSaveBtn" class="hidden px-6 py-2.5 min-h-[46px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md active:scale-95 transition">
+                        <button type="submit" id="wizardSaveBtn" class="hidden px-6 py-2.5 min-h-[46px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md active:scale-95 transition-transform">
                             <i data-lucide="check" class="w-4 h-4"></i>
                             <span>Save Pin Locally</span>
                         </button>
@@ -561,7 +570,7 @@
     </div>
 
     <!-- Modal: Centered System Control Center -->
-    <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeSettings()">
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-950/65 flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeSettings()">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[86dvh] overflow-hidden">
             <div class="px-5 pt-4 pb-3 border-b border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
                 <div class="flex justify-between items-center">
@@ -618,10 +627,10 @@
                             <span class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                                 <i data-lucide="info" class="w-4 h-4 text-emerald-600"></i> Quantum Mistake Tracker
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-[11px]">v3.1.0</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-[11px]">v3.2.0</span>
                         </div>
                         <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Offline-first Pinterest-style mistake tracker with KaTeX math, WebP IndexedDB storage, Local OCR, Spaced Repetition drills, and 20+ Gemini AI failover pool.
+                            120fps offline-first Pinterest-style mistake tracker with KaTeX math, WebP IndexedDB storage, Local OCR, Spaced Repetition drills, Gemini failover, and free OpenAI-compatible AI providers.
                         </p>
                         <div class="pt-1 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                             <span class="text-slate-500">Credits: <b class="text-slate-700 dark:text-slate-200">panthomg</b></span>
@@ -633,36 +642,88 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: AI POOL -->
+                <!-- TAB 2: AI POOL (Gemini + Free OpenAI-Compatible Presets) -->
                 <div id="ctrlPanel-ai" class="hidden space-y-5">
-                    <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 flex items-center justify-between gap-3">
-                        <div>
-                            <div class="font-bold text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-                                <i data-lucide="shield-check" class="w-4 h-4"></i> Auto-Switch Key &amp; Model
+                    <!-- Auto-Failover & Provider Priority -->
+                    <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-bold text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+                                    <i data-lucide="shield-check" class="w-4 h-4"></i> Auto-Switch Keys, Models &amp; Providers
+                                </div>
+                                <p class="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">Rotates automatically on rate/quota limits (60s cooldown recovery).</p>
                             </div>
-                            <p class="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">Automatically rotates to the next API key or model if one hits quota/rate limits (with 60s auto-recovery).</p>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" aria-label="Auto-Switch Keys Models and Providers" id="autoFailoverToggle" onchange="app.toggleAutoFailover(this.checked)" class="sr-only peer">
+                                <div class="w-12 h-7 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-700 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                            </label>
                         </div>
-                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input type="checkbox" aria-label="Auto-Switch Key and Model" id="autoFailoverToggle" onchange="app.toggleAutoFailover(this.checked)" class="sr-only peer">
-                            <div class="w-12 h-7 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-700 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
-                        </label>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-200/70 dark:border-emerald-800/50">
+                            <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Primary AI Engine:</span>
+                            <select id="providerPrioritySelect" aria-label="Primary AI Engine" onchange="app.setProviderPriority(this.value)" class="bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 rounded-xl px-3 py-1.5 text-base sm:text-xs font-semibold outline-none">
+                                <option value="gemini_first">Gemini First → Free Providers Backup</option>
+                                <option value="openai_first">Free Providers First → Gemini Backup</option>
+                            </select>
+                        </div>
                     </div>
 
+                    <!-- Free OpenAI-Compatible Providers (OpenRouter, Groq, Mistral, Cerebras, GitHub, HF, Ollama) -->
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">OpenAI-Compatible Free Providers (<span id="openAiPoolCount">0</span>)</span>
+                            <button type="button" onclick="app.resetExhaustedOpenAI()" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Reset Cooldowns</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select id="oaiPresetSelect" aria-label="Select AI provider preset" onchange="app.applyOpenAIPreset(this.value)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-semibold outline-none">
+                                <option value="openrouter">🌐 OpenRouter (:free models)</option>
+                                <option value="groq">⚡ Groq (Fast Free Tier)</option>
+                                <option value="mistral">🌬️ Mistral AI (Pixtral / Small)</option>
+                                <option value="cerebras">🧠 Cerebras (Fast Text)</option>
+                                <option value="github">🐙 GitHub Models</option>
+                                <option value="huggingface">🤗 Hugging Face Router</option>
+                                <option value="ollama">💻 Ollama (Local Desktop, No Key)</option>
+                                <option value="custom">🛠️ Custom OpenAI-Compatible URL</option>
+                            </select>
+                            <input type="text" id="oaiLabelInput" aria-label="Provider label" placeholder="Label (e.g. OpenRouter Free)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs outline-none">
+                        </div>
+
+                        <input type="url" id="oaiUrlInput" aria-label="Endpoint URL" placeholder="https://openrouter.ai/api/v1/chat/completions" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-mono outline-none">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="oaiModelInput" aria-label="Model ID" placeholder="Model ID (e.g. llama-3.3-70b-versatile)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-mono outline-none">
+                            <input type="password" id="oaiKeyInput" aria-label="Provider API Key" placeholder="API Key (optional for Ollama)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-mono outline-none">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="oaiVisionCheck" class="rounded text-emerald-700">
+                                <span>Supports Image / Vision Scanning</span>
+                            </label>
+                            <button type="button" onclick="app.addOpenAIEndpoint()" class="px-4 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Add Provider</button>
+                        </div>
+
+                        <div id="openAiPoolList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Gemini Custom Model Pool -->
                     <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Models (Name Any Model)</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Gemini Models (Name Any Model)</span>
                             <span class="text-[11px] text-emerald-600 font-semibold" id="activeModelLabel">Active: gemini-2.5-flash</span>
                         </div>
                         <div class="flex gap-2">
-                            <input type="text" id="newModelInput" aria-label="Add custom model name" placeholder="e.g. gemini-2.5-flash, gemini-3.7-flash..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-600">
+                            <input type="text" id="newModelInput" aria-label="Add custom Gemini model name" placeholder="e.g. gemini-2.5-flash, gemini-3.7-flash..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-600">
                             <button type="button" onclick="app.addCustomModel()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold shrink-0">Add</button>
                         </div>
                         <div id="modelPoolList" class="flex flex-wrap gap-2"></div>
                     </div>
 
+                    <!-- Gemini 20+ API Keys Pool -->
                     <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">API Keys Pool (<span id="keyPoolCount">0</span>)</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Gemini API Keys Pool (<span id="keyPoolCount">0</span>)</span>
                             <div class="flex gap-2">
                                 <button type="button" onclick="app.resetExhaustedKeys()" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Reset Exhausted</button>
                                 <button type="button" onclick="app.toggleBulkKeyBox()" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">+ Bulk Paste 20+</button>
@@ -670,7 +731,7 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input type="text" id="newKeyLabelInput" aria-label="API Key Label" placeholder="Label (optional)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs outline-none">
+                            <input type="text" id="newKeyLabelInput" aria-label="Gemini API Key Label" placeholder="Label (optional)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs outline-none">
                             <div class="sm:col-span-2 flex gap-2">
                                 <input type="password" id="newKeyValueInput" aria-label="Gemini API Key" placeholder="AIzaSy..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 min-h-[42px] text-base sm:text-xs font-mono outline-none">
                                 <button type="button" onclick="app.addSingleApiKey()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold shrink-0">Add</button>
@@ -679,11 +740,16 @@
 
                         <div id="bulkKeyBox" class="hidden space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700">
                             <p class="text-[11px] text-slate-500">Paste 20+ Gemini API keys below (one per line or separated by commas):</p>
-                            <textarea id="bulkKeysTextarea" aria-label="Bulk API Keys" rows="4" placeholder="AIzaSy...&#10;AIzaSy..." class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-base sm:text-xs font-mono outline-none"></textarea>
+                            <textarea id="bulkKeysTextarea" aria-label="Bulk Gemini API Keys" rows="4" placeholder="AIzaSy...&#10;AIzaSy..." class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-base sm:text-xs font-mono outline-none"></textarea>
                             <button type="button" onclick="app.addBulkApiKeys()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Import All Keys to Pool</button>
                         </div>
 
-                        <div id="apiKeyPoolList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+                        <div id="apiKeyPoolList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Privacy Notice -->
+                    <div class="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 rounded-2xl p-3.5 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
+                        <b>Privacy Notice:</b> Screenshots and problem text are sent directly from your browser to whichever AI provider you configure. Free tiers (such as Gemini, OpenRouter `:free`, or Mistral) may log prompts for model improvement—use <b>Local OCR</b> or <b>Local Ollama</b> for 100% private offline scanning.
                     </div>
                 </div>
 
@@ -716,20 +782,20 @@
                     <div class="space-y-2.5">
                         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Backup &amp; Restore</div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button" onclick="app.exportJSON(true)" class="py-3 px-3 min-h-[46px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <button type="button" onclick="app.exportJSON(true)" class="py-3 px-3 min-h-[46px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
                                 <i data-lucide="download" class="w-4 h-4"></i> Full Backup (With Photos)
                             </button>
-                            <button type="button" onclick="app.exportJSON(false)" class="py-3 px-3 min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <button type="button" onclick="app.exportJSON(false)" class="py-3 px-3 min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
                                 <i data-lucide="file-text" class="w-4 h-4"></i> Compact Backup (No Photos)
                             </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                            <label class="py-3 px-3 min-h-[46px] rounded-xl border border-emerald-600/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                            <label class="py-3 px-3 min-h-[46px] rounded-xl border border-emerald-600/40 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-transform">
                                 <i data-lucide="git-merge" class="w-4 h-4"></i> Import &amp; Merge (Safe)
                                 <input type="file" accept=".json,application/json" onchange="app.importJSON(event, true)" class="hidden">
                             </label>
-                            <label class="py-3 px-3 min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                            <label class="py-3 px-3 min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-transform">
                                 <i data-lucide="upload" class="w-4 h-4"></i> Import &amp; Replace
                                 <input type="file" accept=".json,application/json" onchange="app.importJSON(event, false)" class="hidden">
                             </label>
@@ -745,7 +811,7 @@
                                 <div class="font-bold text-sm text-emerald-900 dark:text-emerald-200">Install as Phone / Desktop App</div>
                                 <p class="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">Works offline and full-screen on iPhone, Android, and Desktop.</p>
                             </div>
-                            <button type="button" onclick="app.triggerNativeInstall()" class="px-4 py-2.5 min-h-[42px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shrink-0 active:scale-95 transition">
+                            <button type="button" onclick="app.triggerNativeInstall()" class="px-4 py-2.5 min-h-[42px] rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shrink-0 active:scale-95 transition-transform">
                                 Install Now
                             </button>
                         </div>
@@ -762,7 +828,7 @@
     </div>
 
     <!-- Modal: Centered Easy Install Guide -->
-    <div id="installGuideModal" class="fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeInstallGuide()">
+    <div id="installGuideModal" class="fixed inset-0 z-[75] bg-slate-950/75 flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeInstallGuide()">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-3xl shadow-2xl flex flex-col max-h-[86dvh] overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
                 <h3 class="text-base font-bold flex items-center gap-2">
@@ -780,7 +846,7 @@
     </div>
 
     <!-- Modal: Centered Pinterest Slide Viewer -->
-    <div id="slideModal" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeSlide()">
+    <div id="slideModal" class="fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closeSlide()">
         <div id="slideCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[86dvh] overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
@@ -788,11 +854,11 @@
                     <span id="slideStatusPill" class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full">LEARNING</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" aria-label="Previous Slide" onclick="app.prevSlide()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+                    <button type="button" aria-label="Previous Slide" onclick="app.prevSlide()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-transform">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     </button>
                     <span id="slideCounter" class="text-xs font-mono text-slate-500 px-1.5">1 / 2</span>
-                    <button type="button" aria-label="Next Slide" onclick="app.nextSlide()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+                    <button type="button" aria-label="Next Slide" onclick="app.nextSlide()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-transform">
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                     <button type="button" aria-label="Close Slide Viewer" onclick="app.closeSlide()" class="p-2 ml-1 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -811,7 +877,7 @@
                     <div id="slideProblem" class="text-base sm:text-lg font-medium leading-relaxed text-slate-900 dark:text-slate-100"></div>
                 </div>
 
-                <button type="button" id="slideSolutionToggleBtn" onclick="app.toggleSlideSolution()" class="w-full py-3 px-4 min-h-[46px] rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
+                <button type="button" id="slideSolutionToggleBtn" onclick="app.toggleSlideSolution()" class="w-full py-3 px-4 min-h-[46px] rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-transform">
                     <i data-lucide="eye" class="w-4 h-4 text-emerald-600"></i>
                     <span>Reveal Solution &amp; Mistake Breakdown</span>
                 </button>
@@ -836,11 +902,11 @@
             </div>
 
             <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
-                <button type="button" onclick="app.openPracticeFromSlide()" class="flex-1 py-2.5 px-4 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+                <button type="button" onclick="app.openPracticeFromSlide()" class="flex-1 py-2.5 px-4 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform">
                     <i data-lucide="repeat" class="w-4 h-4"></i>
                     <span>Similar Qs (<span id="slidePracticeCount">0</span>)</span>
                 </button>
-                <button type="button" onclick="app.editFromSlide()" class="py-2.5 px-4 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition">
+                <button type="button" onclick="app.editFromSlide()" class="py-2.5 px-4 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition-transform">
                     <i data-lucide="pencil" class="w-4 h-4"></i> Edit
                 </button>
             </div>
@@ -848,7 +914,7 @@
     </div>
 
     <!-- Modal: Centered Practice & Prompt Studio -->
-    <div id="practiceModal" class="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closePractice()">
+    <div id="practiceModal" class="fixed inset-0 z-[60] bg-slate-950/70 flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target===this) app.closePractice()">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[86dvh] overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
                 <div>
@@ -882,10 +948,10 @@
                     <textarea id="practicePromptInput" aria-label="Generator Prompt" rows="4" oninput="app.markPromptUnsaved()" class="w-full bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 rounded-xl p-3 text-base sm:text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" onclick="app.copyPracticePrompt()" class="py-2.5 px-4 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition">
+                        <button type="button" onclick="app.copyPracticePrompt()" class="py-2.5 px-4 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-transform">
                             <i data-lucide="copy" class="w-4 h-4"></i> Copy Prompt for Any AI
                         </button>
-                        <button type="button" onclick="app.savePracticePrompt()" class="py-2.5 px-4 min-h-[44px] rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                        <button type="button" onclick="app.savePracticePrompt()" class="py-2.5 px-4 min-h-[44px] rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition-transform">
                             <i data-lucide="save" class="w-4 h-4"></i> Save Prompt Locally
                         </button>
                     </div>
@@ -903,7 +969,7 @@
 
                     <input type="text" id="practiceExtraNotes" aria-label="Optional extra instruction" placeholder="Optional tweak: e.g., 'use negative exponents' or 'no calculator'" class="w-full bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3.5 py-2.5 min-h-[42px] text-base sm:text-xs outline-none focus:ring-2 focus:ring-emerald-600">
 
-                    <button type="button" id="practiceGenBtn" onclick="app.generatePracticeQuestion()" class="w-full py-3 px-4 min-h-[48px] rounded-xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.98] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                    <button type="button" id="practiceGenBtn" onclick="app.generatePracticeQuestion()" class="w-full py-3 px-4 min-h-[48px] rounded-xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.98] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-transform">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span>Generate Similar Question</span>
                     </button>
@@ -927,13 +993,13 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                            <button type="button" id="practiceRevealBtn" onclick="app.revealPracticeSolution()" class="py-2.5 px-3 min-h-[42px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <button type="button" id="practiceRevealBtn" onclick="app.revealPracticeSolution()" class="py-2.5 px-3 min-h-[42px] rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
                                 <i data-lucide="eye" class="w-4 h-4"></i> Show Answer
                             </button>
-                            <button type="button" id="practiceSaveBtn" onclick="app.saveGeneratedQuestion()" class="py-2.5 px-3 min-h-[42px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <button type="button" id="practiceSaveBtn" onclick="app.saveGeneratedQuestion()" class="py-2.5 px-3 min-h-[42px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
                                 <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Save Locally
                             </button>
-                            <button type="button" onclick="app.generatePracticeQuestion()" class="py-2.5 px-3 min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <button type="button" onclick="app.generatePracticeQuestion()" class="py-2.5 px-3 min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
                                 <i data-lucide="refresh-cw" class="w-4 h-4"></i> Try Another
                             </button>
                         </div>
@@ -956,7 +1022,7 @@
     </div>
 
     <!-- Modal: Dedicated Image Preview Lightbox -->
-    <div id="imageLightboxModal" class="fixed inset-0 z-[85] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="app.closeLightbox()">
+    <div id="imageLightboxModal" class="fixed inset-0 z-[85] bg-slate-950/90 flex items-center justify-center p-4 hidden" onclick="app.closeLightbox()">
         <div class="relative max-w-5xl max-h-[90dvh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
             <button type="button" aria-label="Close Image Lightbox" onclick="app.closeLightbox()" class="absolute -top-11 right-0 bg-white/15 hover:bg-white/25 p-2 rounded-full text-white transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -967,7 +1033,7 @@
 
     <!-- Application Script -->
     <script>
-        const APP_VERSION = '3.1.0';
+        const APP_VERSION = '3.2.0';
         const ALLOWED_SUBJECTS = ['Math', 'Physics', 'Coding', 'Chemistry', 'Other'];
         const ALLOWED_CATEGORIES = [
             'Conceptual Error',
@@ -976,6 +1042,57 @@
             'Formula Forgotten',
             'Time Pressure'
         ];
+
+        const OPENAI_PRESETS = {
+            openrouter: {
+                label: 'OpenRouter Free',
+                url: 'https://openrouter.ai/api/v1/chat/completions',
+                model: 'meta-llama/llama-3.3-70b-instruct:free',
+                vision: false
+            },
+            groq: {
+                label: 'Groq Fast Free',
+                url: 'https://api.groq.com/openai/v1/chat/completions',
+                model: 'llama-3.3-70b-versatile',
+                vision: false
+            },
+            mistral: {
+                label: 'Mistral AI',
+                url: 'https://api.mistral.ai/v1/chat/completions',
+                model: 'pixtral-12b-2409',
+                vision: true
+            },
+            cerebras: {
+                label: 'Cerebras Free',
+                url: 'https://api.cerebras.ai/v1/chat/completions',
+                model: 'llama-3.3-70b',
+                vision: false
+            },
+            github: {
+                label: 'GitHub Models',
+                url: 'https://models.inference.ai.azure.com/chat/completions',
+                model: 'gpt-4o-mini',
+                vision: true
+            },
+            huggingface: {
+                label: 'Hugging Face',
+                url: 'https://router.huggingface.co/v1/chat/completions',
+                model: 'Qwen/Qwen2.5-72B-Instruct',
+                vision: false
+            },
+            ollama: {
+                label: 'Local Ollama',
+                url: 'http://localhost:11434/v1/chat/completions',
+                model: 'llama3.2',
+                vision: false
+            },
+            custom: {
+                label: 'Custom Provider',
+                url: '',
+                model: '',
+                vision: false
+            }
+        };
 
         const DEFAULT_PROMPT_TEMPLATE = `Generate 1 new practice question testing the EXACT same concept and common trap as this mistake, using fresh numbers/functions so I can practice until I master it.
 
@@ -1124,7 +1241,9 @@ Provide:
                 this.media = new MediaStore();
                 this.imageCache = {};
                 this.mathCache = new Map();
-                this.renderLimit = 24;
+                this.batchSize = 18;
+                this.renderedCount = 0;
+                this.currentFiltered = [];
                 this.searchTimer = null;
                 this.splashTimer = null;
                 this.storageCorrupted = false;
@@ -1137,6 +1256,10 @@ Provide:
                 if (!Array.isArray(this.models) || !this.models.length) this.models = ['gemini-2.5-flash'];
                 this.activeKeyIdx = Math.min(parseInt(this.safeGetLocal('active_key_idx') || '0', 10) || 0, Math.max(0, this.apiKeys.length - 1));
                 this.activeModelIdx = Math.min(parseInt(this.safeGetLocal('active_model_idx') || '0', 10) || 0, Math.max(0, this.models.length - 1));
+
+                this.openAiPool = this.loadOpenAiPool();
+                this.activeOpenAiIdx = Math.min(parseInt(this.safeGetLocal('active_oai_idx') || '0', 10) || 0, Math.max(0, this.openAiPool.length - 1));
+                this.providerPriority = this.safeGetLocal('provider_priority') || 'gemini_first';
                 this.autoFailover = this.safeGetLocal('auto_failover') !== 'false';
 
                 this.themeMode = this.safeGetLocal('theme_mode') || 'system';
@@ -1157,27 +1280,17 @@ Provide:
                 this.drillIndex = 0;
                 this.deferredInstallPrompt = null;
                 this.onboardingSlide = 1;
+                this.pinObserver = null;
 
                 this.setupCrashGuards();
                 this.init();
             }
 
-            /* --- Safe Storage Wrappers (Never throw in Private Mode / Full Quota) --- */
-            safeGetLocal(key) {
-                try { return localStorage.getItem(key); } catch { return null; }
-            }
-            safeSetLocal(key, val) {
-                try { localStorage.setItem(key, val); return true; } catch { return false; }
-            }
-            safeRemoveLocal(key) {
-                try { localStorage.removeItem(key); } catch {}
-            }
-            safeGetSession(key) {
-                try { return sessionStorage.getItem(key); } catch { return null; }
-            }
-            safeSetSession(key, val) {
-                try { sessionStorage.setItem(key, val); } catch {}
-            }
+            safeGetLocal(key) { try { return localStorage.getItem(key); } catch { return null; } }
+            safeSetLocal(key, val) { try { localStorage.setItem(key, val); return true; } catch { return false; } }
+            safeRemoveLocal(key) { try { localStorage.removeItem(key); } catch {} }
+            safeGetSession(key) { try { return sessionStorage.getItem(key); } catch { return null; } }
+            safeSetSession(key, val) { try { sessionStorage.setItem(key, val); } catch {} }
 
             checkWebP() {
                 try {
@@ -1192,6 +1305,15 @@ Provide:
 
             isSafeImageDataURI(uri) {
                 return typeof uri === 'string' && /^\s*data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+\s*$/i.test(uri);
+            }
+
+            isSafeEndpointURL(urlStr) {
+                try {
+                    const u = new URL(urlStr);
+                    if (u.protocol === 'https:') return true;
+                    if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
+                    return false;
+                } catch { return false; }
             }
 
             sanitizeId(id) {
@@ -1293,6 +1415,23 @@ Provide:
                 return legacyKey ? [{ id: 'k1', label: 'Primary Key', key: legacyKey, status: 'ready', cooldownUntil: 0, used: 0 }] : [];
             }
 
+            loadOpenAiPool() {
+                const stored = this.safeJSON(this.safeGetLocal('openai_api_pool'), null);
+                if (!Array.isArray(stored)) return [];
+                return stored.filter(e => e && typeof e.url === 'string' && this.isSafeEndpointURL(e.url)).map((e, idx) => ({
+                    id: this.sanitizeId(e.id || `oai_${idx}`),
+                    preset: String(e.preset || 'custom'),
+                    label: String(e.label || `Provider #${idx + 1}`).slice(0, 50),
+                    url: e.url.trim(),
+                    model: String(e.model || '').trim(),
+                    key: String(e.key || '').trim(),
+                    vision: Boolean(e.vision),
+                    status: ['ready', 'exhausted', 'error'].includes(e.status) ? e.status : 'ready',
+                    cooldownUntil: Number(e.cooldownUntil) || 0,
+                    used: Number(e.used) || 0
+                }));
+            }
+
             setupCrashGuards() {
                 window.addEventListener('error', (e) => {
                     console.error('Recovered error:', e.error || e.message);
@@ -1304,16 +1443,11 @@ Provide:
 
             async init() {
                 const shouldShowSplash = !this.safeGetSession('qmt_splash_shown');
-                if (shouldShowSplash) {
-                    this.showLaunchSplash();
-                }
+                if (shouldShowSplash) this.showLaunchSplash();
 
                 await this.media.open();
-                if (navigator.storage?.persist) {
-                    navigator.storage.persist().catch(() => {});
-                }
+                if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 
-                // Recover from shadow snapshot if localStorage was wiped OR corrupted (never overwrite good backup first!)
                 if (!this.safeGetLocal('mistakes_db') || this.storageCorrupted) {
                     const shadow = await this.media.get('latest', 'backups');
                     if (shadow?.items?.length) {
@@ -1331,7 +1465,6 @@ Provide:
 
                 this.imageCache = await this.media.getAll('images');
 
-                // Migrate legacy inline images into IndexedDB
                 let migrated = false;
                 for (const item of this.items) {
                     if (item.image && this.isSafeImageDataURI(item.image)) {
@@ -1351,6 +1484,8 @@ Provide:
                 this.setupPWA();
                 this.setupOfflineIndicator();
                 this.setupDelegatedEvents();
+                this.setupInfinitePinScroll();
+                this.applyOpenAIPreset('openrouter');
                 this.applyTheme(this.themeMode);
                 this.save();
                 this.updateApiKeyBadge();
@@ -1363,6 +1498,20 @@ Provide:
                 if (!shouldShowSplash && !this.safeGetLocal('onboarding_done')) {
                     this.openOnboarding();
                 }
+            }
+
+            /* --- 120fps Infinite Pinboard Observer --- */
+            setupInfinitePinScroll() {
+                if (!('IntersectionObserver' in window)) return;
+                const sentinel = document.getElementById('pinSentinel');
+                this.pinObserver = new IntersectionObserver((entries) => {
+                    if (entries[0]?.isIntersecting && this.currentView === 'cards') {
+                        if (this.renderedCount < this.currentFiltered.length) {
+                            this.appendCardBatch();
+                        }
+                    }
+                }, { rootMargin: '450px 0px' });
+                this.pinObserver.observe(sentinel);
             }
 
             /* --- Unified Launch Splash + Onboarding Flow --- */
@@ -1397,7 +1546,7 @@ Provide:
                     overlay.classList.add('hidden');
                     splashView.classList.add('hidden');
                     overlay.style.opacity = '';
-                }, 300);
+                }, 280);
             }
 
             openOnboarding() {
@@ -1440,7 +1589,7 @@ Provide:
                 }, 260);
             }
 
-            /* --- Safe Event Delegation (Zero Inline Handler Injection) --- */
+            /* --- Safe Event Delegation --- */
             setupDelegatedEvents() {
                 const handleCardOrTableClick = (e) => {
                     const target = e.target.closest('[data-action]');
@@ -1459,10 +1608,7 @@ Provide:
                 cardsEl.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         const target = e.target.closest('[data-action][role="button"]');
-                        if (target) {
-                            e.preventDefault();
-                            target.click();
-                        }
+                        if (target) { e.preventDefault(); target.click(); }
                     }
                 });
 
@@ -1488,6 +1634,14 @@ Provide:
                     if (el.dataset.action === 'select-key') this.selectApiKey(idx);
                     else if (el.dataset.action === 'remove-key') this.removeApiKey(idx);
                 });
+
+                document.getElementById('openAiPoolList').addEventListener('click', (e) => {
+                    const el = e.target.closest('[data-action]');
+                    if (!el) return;
+                    const idx = parseInt(el.dataset.index, 10);
+                    if (el.dataset.action === 'select-oai') this.selectOpenAiEndpoint(idx);
+                    else if (el.dataset.action === 'remove-oai') this.removeOpenAiEndpoint(idx);
+                });
             }
 
             setupOfflineIndicator() {
@@ -1507,9 +1661,7 @@ Provide:
 
             save() {
                 const ok = this.safeSetLocal('mistakes_db', JSON.stringify(this.items));
-                if (!ok) {
-                    this.toast('LocalStorage tight! Run Optimize in Controls → Data.', 'error');
-                }
+                if (!ok) this.toast('LocalStorage tight! Run Optimize in Controls → Data.', 'error');
                 this.media.put('latest', {
                     items: this.items,
                     globalPromptTemplate: this.globalPromptTemplate,
@@ -1522,6 +1674,9 @@ Provide:
                 this.safeSetLocal('gemini_models_pool', JSON.stringify(this.models));
                 this.safeSetLocal('active_key_idx', String(this.activeKeyIdx));
                 this.safeSetLocal('active_model_idx', String(this.activeModelIdx));
+                this.safeSetLocal('openai_api_pool', JSON.stringify(this.openAiPool));
+                this.safeSetLocal('active_oai_idx', String(this.activeOpenAiIdx));
+                this.safeSetLocal('provider_priority', this.providerPriority);
                 this.safeSetLocal('auto_failover', String(this.autoFailover));
                 this.updateApiKeyBadge();
             }
@@ -1534,13 +1689,13 @@ Provide:
                     : type === 'info'
                     ? 'bg-slate-800 text-white dark:bg-slate-700'
                     : 'bg-emerald-800 text-white';
-                el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+                el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-opacity duration-200`;
                 el.innerText = message;
                 container.appendChild(el);
                 setTimeout(() => {
                     el.style.opacity = '0';
-                    setTimeout(() => el.remove(), 300);
-                }, 2800);
+                    setTimeout(() => el.remove(), 220);
+                }, 2600);
             }
 
             /* --- PWA & Offline Service Worker --- */
@@ -1634,7 +1789,7 @@ Provide:
             }
 
             downloadPWAFiles() {
-                const swCode = `const CACHE = 'quantum-tracker-v3.1';
+                const swCode = `const CACHE = 'quantum-tracker-v3.2';
 const PRECACHE = [
   './',
   'https://cdn.tailwindcss.com',
@@ -1675,23 +1830,20 @@ self.addEventListener('fetch', e => {
                 this.toast('Downloaded offline sw.js!');
             }
 
-            /* --- Anti-Lag Rendering & Pagination --- */
+            /* --- 120fps Search & View Switching --- */
             onSearchInput() {
                 clearTimeout(this.searchTimer);
                 this.searchTimer = setTimeout(() => {
-                    this.renderLimit = 24;
                     this.render();
-                }, 180);
+                }, 160);
             }
 
             resetLimitAndRender() {
-                this.renderLimit = 24;
                 this.render();
             }
 
             loadMorePins() {
-                this.renderLimit += 24;
-                this.render();
+                this.appendCardBatch();
             }
 
             toggleMobileLayout() {
@@ -1709,8 +1861,8 @@ self.addEventListener('fetch', e => {
                     const btn = document.getElementById(`viewBtn-${v}`);
                     if (btn) {
                         btn.className = (v === this.currentView)
-                            ? "px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 shadow-xs text-slate-900 dark:text-white font-bold"
-                            : "px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900";
+                            ? "px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition bg-white dark:bg-slate-700 shadow-xs text-slate-900 dark:text-white font-bold"
+                            : "px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900";
                     }
                 });
 
@@ -1725,8 +1877,8 @@ self.addEventListener('fetch', e => {
                 const mobStats = document.getElementById('mobNav-analytics');
                 if (mobHome && mobStats) {
                     const isStats = this.currentView === 'analytics';
-                    mobHome.className = `flex flex-col items-center justify-center gap-1 py-2 rounded-2xl active:scale-90 transition ${!isStats ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}`;
-                    mobStats.className = `flex flex-col items-center justify-center gap-1 py-2 rounded-2xl active:scale-90 transition ${isStats ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}`;
+                    mobHome.className = `flex flex-col items-center justify-center gap-1 py-2 rounded-2xl active:scale-90 transition-transform ${!isStats ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}`;
+                    mobStats.className = `flex flex-col items-center justify-center gap-1 py-2 rounded-2xl active:scale-90 transition-transform ${isStats ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'}`;
                 }
             }
 
@@ -1757,13 +1909,15 @@ self.addEventListener('fetch', e => {
                 });
             }
 
-            /* --- System Controls & AI Pool --- */
+            /* --- System Controls, Gemini Pool & OpenAI-Compatible Providers --- */
             openSettings(tab = 'general') {
                 document.getElementById('globalPromptInput').value = this.globalPromptTemplate;
                 document.getElementById('autoFailoverToggle').checked = this.autoFailover;
+                document.getElementById('providerPrioritySelect').value = this.providerPriority;
                 document.getElementById('installStepsCard').innerHTML = this.getDeviceInstallStepsHTML();
                 this.applyTheme(this.themeMode);
                 this.renderApiPoolUI();
+                this.renderOpenAiPoolUI();
                 this.updateStorageMeter();
                 this.setControlTab(tab);
                 document.getElementById('settingsModal').classList.remove('hidden');
@@ -1802,6 +1956,119 @@ self.addEventListener('fetch', e => {
                 this.autoFailover = val;
                 this.saveApiConfig();
                 this.toast(val ? 'Auto-Failover enabled' : 'Auto-Failover paused', 'info');
+            }
+
+            setProviderPriority(val) {
+                this.providerPriority = val === 'openai_first' ? 'openai_first' : 'gemini_first';
+                this.saveApiConfig();
+                this.toast('Primary AI engine updated');
+            }
+
+            applyOpenAIPreset(presetKey) {
+                const p = OPENAI_PRESETS[presetKey] || OPENAI_PRESETS.custom;
+                document.getElementById('oaiLabelInput').value = p.label;
+                document.getElementById('oaiUrlInput').value = p.url;
+                document.getElementById('oaiModelInput').value = p.model;
+                document.getElementById('oaiVisionCheck').checked = Boolean(p.vision);
+            }
+
+            addOpenAIEndpoint() {
+                const preset = document.getElementById('oaiPresetSelect').value;
+                const label = (document.getElementById('oaiLabelInput').value.trim() || OPENAI_PRESETS[preset]?.label || 'OpenAI-Compatible').slice(0, 50);
+                const url = document.getElementById('oaiUrlInput').value.trim();
+                const model = document.getElementById('oaiModelInput').value.trim();
+                const key = document.getElementById('oaiKeyInput').value.trim();
+                const vision = document.getElementById('oaiVisionCheck').checked;
+
+                if (!this.isSafeEndpointURL(url)) {
+                    this.toast('Enter a valid https:// URL (or http://localhost for Ollama).', 'error');
+                    return;
+                }
+                if (!model) {
+                    this.toast('Enter a model ID.', 'error');
+                    return;
+                }
+                const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/i.test(url);
+                if (!isLocal && !key) {
+                    this.toast('Enter an API key (only Ollama localhost works without a key).', 'error');
+                    return;
+                }
+
+                this.openAiPool.push({
+                    id: 'oai_' + Date.now() + Math.random().toString(36).slice(2, 6),
+                    preset,
+                    label,
+                    url,
+                    model,
+                    key,
+                    vision,
+                    status: 'ready',
+                    cooldownUntil: 0,
+                    used: 0
+                });
+                this.activeOpenAiIdx = this.openAiPool.length - 1;
+                document.getElementById('oaiKeyInput').value = '';
+                this.saveApiConfig();
+                this.renderOpenAiPoolUI();
+                this.toast(`Added ${label} (${model})!`);
+            }
+
+            selectOpenAiEndpoint(idx) {
+                if (!this.openAiPool[idx]) return;
+                this.activeOpenAiIdx = idx;
+                this.openAiPool[idx].status = 'ready';
+                this.openAiPool[idx].cooldownUntil = 0;
+                this.saveApiConfig();
+                this.renderOpenAiPoolUI();
+                this.toast(`Selected ${this.openAiPool[idx].label}`);
+            }
+
+            removeOpenAiEndpoint(idx) {
+                this.openAiPool.splice(idx, 1);
+                if (this.activeOpenAiIdx >= this.openAiPool.length) this.activeOpenAiIdx = Math.max(0, this.openAiPool.length - 1);
+                this.saveApiConfig();
+                this.renderOpenAiPoolUI();
+            }
+
+            resetExhaustedOpenAI() {
+                this.openAiPool.forEach(e => { e.status = 'ready'; e.cooldownUntil = 0; });
+                this.saveApiConfig();
+                this.renderOpenAiPoolUI();
+                this.toast('Provider cooldowns reset!');
+            }
+
+            renderOpenAiPoolUI() {
+                document.getElementById('openAiPoolCount').innerText = this.openAiPool.length;
+                const box = document.getElementById('openAiPoolList');
+                if (!this.openAiPool.length) {
+                    box.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">No OpenAI-compatible providers added yet. Pick a free preset above!</div>';
+                    return;
+                }
+                box.innerHTML = this.openAiPool.map((ep, idx) => {
+                    this.isKeyAvailable(ep);
+                    const isActive = idx === this.activeOpenAiIdx;
+                    const badge = ep.status === 'exhausted'
+                        ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-bold">COOLDOWN</span>'
+                        : ep.status === 'error'
+                        ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-bold">INVALID</span>'
+                        : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">READY</span>';
+                    return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isActive ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'}">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold truncate">${this.escapeHTML(ep.label)}</span>
+                                ${ep.vision ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 font-bold">VISION</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold">TEXT</span>'}
+                                ${badge}
+                            </div>
+                            <div class="text-[11px] font-mono text-slate-400 truncate mt-0.5">${this.escapeHTML(ep.model)} • ${ep.used || 0} calls</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${!isActive ? `<button type="button" data-action="select-oai" data-index="${idx}" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">Use</button>` : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold">ACTIVE</span>'}
+                            <button type="button" aria-label="Remove provider" data-action="remove-oai" data-index="${idx}" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+                if (window.lucide) lucide.createIcons();
             }
 
             isValidModelName(name) {
@@ -1946,7 +2213,7 @@ self.addEventListener('fetch', e => {
 
                 const keyBox = document.getElementById('apiKeyPoolList');
                 if (this.apiKeys.length === 0) {
-                    keyBox.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No API keys added yet. Add 1 or bulk-paste 20+ keys above.</div>';
+                    keyBox.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No Gemini keys added yet. Add 1 or bulk-paste 20+ keys above.</div>';
                     return;
                 }
 
@@ -1979,34 +2246,83 @@ self.addEventListener('fetch', e => {
                 if (window.lucide) lucide.createIcons();
             }
 
+            hasAnyAIConfigured() {
+                return this.apiKeys.length > 0 || this.openAiPool.length > 0;
+            }
+
             updateApiKeyBadge() {
-                const dot = document.getElementById('apiKeyDot');
-                const readyCount = this.apiKeys.filter(k => this.isKeyAvailable(k)).length;
-                if (readyCount > 0) {
-                    dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-                    dot.title = `${readyCount} API Key(s) Ready`;
-                } else if (this.apiKeys.length > 0) {
-                    dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-                    dot.title = "Keys in Cooldown / Invalid";
-                } else {
-                    dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-                    dot.title = "No API Keys";
-                }
+                const readyGemini = this.apiKeys.filter(k => this.isKeyAvailable(k)).length;
+                const readyOai = this.openAiPool.filter(e => this.isKeyAvailable(e)).length;
+                const readyTotal = readyGemini + readyOai;
+                const total = this.apiKeys.length + this.openAiPool.length;
+
+                ['apiKeyDot', 'mobApiDot'].forEach(dotId => {
+                    const dot = document.getElementById(dotId);
+                    if (!dot) return;
+                    const size = dotId === 'mobApiDot' ? 'w-2 h-2' : 'w-2.5 h-2.5';
+                    const pos = dotId === 'mobApiDot' ? 'absolute -top-0.5 -right-1 ' : '';
+                    if (readyTotal > 0) dot.className = `${pos}${size} rounded-full bg-emerald-500`;
+                    else if (total > 0) dot.className = `${pos}${size} rounded-full bg-rose-500`;
+                    else dot.className = `${pos}${size} rounded-full bg-amber-400`;
+                });
+
                 const info = document.getElementById('wizardActiveModelInfo');
                 if (info) {
                     const activeKey = this.apiKeys[this.activeKeyIdx];
+                    const activeOai = this.openAiPool[this.activeOpenAiIdx];
                     const activeModel = this.models[this.activeModelIdx] || 'gemini-2.5-flash';
-                    info.innerText = activeKey
-                        ? `Active: ${activeKey.label} • ${activeModel} (${this.apiKeys.length} keys) • Local OCR works offline`
-                        : 'No AI key needed for Local OCR! Add Gemini keys in Controls → AI Pool.';
+                    if (this.providerPriority === 'openai_first' && activeOai) {
+                        info.innerText = `Primary: ${activeOai.label} (${activeOai.model}) • ${total} total AI slot(s)`;
+                    } else if (activeKey) {
+                        info.innerText = `Primary: ${activeKey.label} • ${activeModel} (${total} total AI slot(s))`;
+                    } else if (activeOai) {
+                        info.innerText = `Active: ${activeOai.label} (${activeOai.model}) • Local OCR works offline`;
+                    } else {
+                        info.innerText = 'No AI keys yet — Local OCR works offline, or add free keys in Controls → AI Pool.';
+                    }
                 }
             }
 
-            /* --- Auto-Failover Gemini Engine (Header-Based Key Auth) --- */
-            async callGeminiWithFailover(parts, generationConfig = { temperature: 0.2 }, statusCallback = null) {
-                if (!navigator.onLine) throw new Error('You are offline. Use "Local OCR (No AI)" instead.');
-                if (this.apiKeys.length === 0) throw new Error('No Gemini API keys configured.');
+            /* --- Unified Multi-Provider AI Failover Engine (Gemini + OpenAI-Compatible) --- */
+            async callAIWithFailover(promptText, imageDataUri = null, temperature = 0.2, statusCallback = null) {
+                if (!this.hasAnyAIConfigured()) {
+                    throw new Error('No AI providers configured. Add Gemini or free OpenAI-compatible keys in Controls → AI Pool.');
+                }
 
+                const order = this.providerPriority === 'openai_first' ? ['openai', 'gemini'] : ['gemini', 'openai'];
+                let lastError = null;
+
+                for (const kind of order) {
+                    if (kind === 'gemini' && this.apiKeys.length > 0) {
+                        if (!navigator.onLine) { lastError = new Error('Offline'); continue; }
+                        const parts = [{ text: promptText }];
+                        if (imageDataUri) {
+                            const base64Data = imageDataUri.split(',')[1];
+                            const mimeType = imageDataUri.split(';')[0].split(':')[1] || 'image/jpeg';
+                            parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
+                        }
+                        try {
+                            return await this.tryGeminiPool(parts, temperature, statusCallback);
+                        } catch (err) {
+                            lastError = err;
+                            if (!this.autoFailover) throw err;
+                        }
+                    }
+
+                    if (kind === 'openai' && this.openAiPool.length > 0) {
+                        try {
+                            return await this.tryOpenAiPool(promptText, imageDataUri, temperature, statusCallback);
+                        } catch (err) {
+                            lastError = err;
+                            if (!this.autoFailover) throw err;
+                        }
+                    }
+                }
+
+                throw lastError || new Error('All configured AI providers failed or are in cooldown.');
+            }
+
+            async tryGeminiPool(parts, temperature, statusCallback) {
                 const totalModels = this.models.length;
                 const totalKeys = this.apiKeys.length;
                 let lastError = null;
@@ -2019,20 +2335,16 @@ self.addEventListener('fetch', e => {
                     for (let kOffset = 0; kOffset < (this.autoFailover ? totalKeys : 1); kOffset++) {
                         const kIdx = (this.activeKeyIdx + kOffset) % totalKeys;
                         const keyObj = this.apiKeys[kIdx];
-
                         if (this.autoFailover && !this.isKeyAvailable(keyObj) && totalKeys > 1) continue;
 
-                        if (statusCallback) statusCallback(`Using ${keyObj.label} • ${model}...`);
+                        if (statusCallback) statusCallback(`Gemini: ${keyObj.label} • ${model}...`);
 
                         try {
                             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
                             const response = await fetch(url, {
                                 method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'x-goog-api-key': keyObj.key
-                                },
-                                body: JSON.stringify({ contents: [{ parts }], generationConfig })
+                                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': keyObj.key },
+                                body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature } })
                             });
 
                             if (!response.ok) {
@@ -2042,32 +2354,21 @@ self.addEventListener('fetch', e => {
                                 const isBadModel = response.status === 404 || /model.*not found/i.test(msg);
 
                                 if (this.autoFailover) {
-                                    if (isBadModel) {
-                                        lastError = new Error(`Model "${model}" unavailable`);
-                                        break;
-                                    }
-                                    if (isBadKey) {
-                                        keyObj.status = 'error';
-                                    } else {
-                                        keyObj.status = 'exhausted';
-                                        keyObj.cooldownUntil = Date.now() + 60000; // 60s auto-recovery
-                                    }
+                                    if (isBadModel) { lastError = new Error(`Model "${model}" unavailable`); break; }
+                                    keyObj.status = isBadKey ? 'error' : 'exhausted';
+                                    if (!isBadKey) keyObj.cooldownUntil = Date.now() + 60000;
                                     this.saveApiConfig();
                                     lastError = new Error(`${keyObj.label} (${model}): ${msg}`);
                                     continue;
-                                } else {
-                                    throw new Error(msg);
                                 }
+                                throw new Error(msg);
                             }
 
                             const result = await response.json();
-                            if (result.promptFeedback?.blockReason) {
-                                throw new Error(`Blocked: ${result.promptFeedback.blockReason}`);
-                            }
-
+                            if (result.promptFeedback?.blockReason) throw new Error(`Blocked: ${result.promptFeedback.blockReason}`);
                             const rawParts = result.candidates?.[0]?.content?.parts || [];
                             const fullText = rawParts.map(p => p.text || '').filter(Boolean).join('\n').trim();
-                            if (!fullText) throw new Error('Empty response from model.');
+                            if (!fullText) throw new Error('Empty response from Gemini.');
 
                             const switched = kIdx !== this.activeKeyIdx || mIdx !== this.activeModelIdx;
                             this.activeKeyIdx = kIdx;
@@ -2084,8 +2385,82 @@ self.addEventListener('fetch', e => {
                         }
                     }
                 }
+                throw lastError || new Error('Gemini pool exhausted.');
+            }
 
-                throw lastError || new Error('All API keys and models exhausted.');
+            async tryOpenAiPool(promptText, imageDataUri, temperature, statusCallback) {
+                const total = this.openAiPool.length;
+                let lastError = null;
+
+                for (let offset = 0; offset < (this.autoFailover ? total : 1); offset++) {
+                    const idx = (this.activeOpenAiIdx + offset) % total;
+                    const ep = this.openAiPool[idx];
+                    if (!this.isSafeEndpointURL(ep.url)) continue;
+
+                    const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/i.test(ep.url);
+                    if (!isLocal && !navigator.onLine) continue;
+                    if (imageDataUri && !ep.vision) {
+                        lastError = new Error(`${ep.label} is text-only (no vision).`);
+                        continue;
+                    }
+                    if (this.autoFailover && !this.isKeyAvailable(ep) && total > 1) continue;
+
+                    if (statusCallback) statusCallback(`${ep.label} • ${ep.model}...`);
+
+                    try {
+                        const headers = { 'Content-Type': 'application/json' };
+                        if (ep.key) headers['Authorization'] = `Bearer ${ep.key}`;
+                        if (ep.url.includes('openrouter.ai')) {
+                            headers['HTTP-Referer'] = location.origin || 'https://github.com/panthomg/quantum-mistake-tracker/';
+                            headers['X-Title'] = 'Quantum Mistake Tracker';
+                        }
+
+                        const userContent = imageDataUri
+                            ? [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: imageDataUri } }]
+                            : promptText;
+
+                        const response = await fetch(ep.url, {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({
+                                model: ep.model,
+                                messages: [{ role: 'user', content: userContent }],
+                                temperature
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errJson = await response.json().catch(() => ({}));
+                            const msg = errJson.error?.message || `HTTP ${response.status}`;
+                            const isBadKey = response.status === 401 || response.status === 403;
+                            if (this.autoFailover) {
+                                ep.status = isBadKey ? 'error' : 'exhausted';
+                                if (!isBadKey) ep.cooldownUntil = Date.now() + 60000;
+                                this.saveApiConfig();
+                                lastError = new Error(`${ep.label}: ${msg}`);
+                                continue;
+                            }
+                            throw new Error(msg);
+                        }
+
+                        const result = await response.json();
+                        const text = result.choices?.[0]?.message?.content?.trim();
+                        if (!text) throw new Error('Empty response from provider.');
+
+                        const switched = idx !== this.activeOpenAiIdx;
+                        this.activeOpenAiIdx = idx;
+                        ep.status = 'ready';
+                        ep.cooldownUntil = 0;
+                        ep.used = (ep.used || 0) + 1;
+                        this.saveApiConfig();
+                        if (switched) this.toast(`Auto-switched to ${ep.label} (${ep.model})`, 'info');
+                        return text;
+                    } catch (err) {
+                        lastError = err;
+                        if (!this.autoFailover) throw err;
+                    }
+                }
+                throw lastError || new Error('No available OpenAI-compatible providers succeeded.');
             }
 
             /* --- Local On-Device OCR --- */
@@ -2143,9 +2518,7 @@ self.addEventListener('fetch', e => {
                         extracted = (res?.data?.text || '').trim();
                     }
 
-                    if (!extracted) {
-                        throw new Error('No clear text detected. Photo is saved—you can type the problem in Step 2.');
-                    }
+                    if (!extracted) throw new Error('No clear text detected. Photo is saved—type the problem in Step 2.');
 
                     document.getElementById('inputProblem').value = extracted.replace(/\n{3,}/g, '\n\n').trim();
                     this.saveDraft();
@@ -2233,14 +2606,11 @@ self.addEventListener('fetch', e => {
                     return `\u0000QMATH_${idx}\u0000`;
                 };
 
-                // 1. Extract $$...$$ and $...$ BEFORE HTML escaping
                 let tokenized = str.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => pushMath(math, true));
                 tokenized = tokenized.replace(/\$([^\$\n]+?)\$/g, (_, math) => pushMath(math, false));
 
-                // 2. Escape ALL HTML outside math blocks (prevents XSS AND fixes "x < y and y > z"!)
                 let safeHtml = this.escapeHTML(tokenized).replace(/\n/g, '<br>');
 
-                // 3. Re-insert safely rendered KaTeX (trust: false disables dangerous LaTeX commands)
                 safeHtml = safeHtml.replace(/\u0000QMATH_(\d+)\u0000/g, (_, idxStr) => {
                     const tok = tokens[Number(idxStr)];
                     if (!tok) return '';
@@ -2279,7 +2649,6 @@ self.addEventListener('fetch', e => {
 
             setSubject(subject) {
                 this.currentSubject = subject;
-                this.renderLimit = 24;
                 this.render();
             }
 
@@ -2304,16 +2673,16 @@ self.addEventListener('fetch', e => {
 
             render() {
                 requestAnimationFrame(() => {
-                    const filtered = this.getFilteredItems();
+                    this.currentFiltered = this.getFilteredItems();
                     this.renderStats();
                     this.syncViewUI();
 
                     if (this.currentView === 'table') {
                         document.getElementById('emptyCardsState').classList.add('hidden');
                         document.getElementById('pinLoadMoreWrap').classList.add('hidden');
-                        this.renderTable(filtered);
+                        this.renderTable(this.currentFiltered);
                     } else if (this.currentView === 'cards') {
-                        this.renderCards(filtered);
+                        this.renderCardsInitial(this.currentFiltered);
                     } else if (this.currentView === 'analytics') {
                         document.getElementById('emptyCardsState').classList.add('hidden');
                         document.getElementById('pinLoadMoreWrap').classList.add('hidden');
@@ -2355,98 +2724,118 @@ self.addEventListener('fetch', e => {
                 }
             }
 
-            renderCards(items) {
+            buildPinCardHTML(item) {
+                const bankCount = (item.practiceBank || []).length;
+                const grad = this.getSubjectGradient(item.subject);
+                const imgSrc = this.getItemImage(item);
+                const safeId = this.escapeAttr(item.id);
+                const safeStatus = this.escapeHTML(item.status);
+                return `
+                <article class="pin-card break-inside-avoid mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-xl group flex flex-col">
+                    ${imgSrc ? `
+                        <div role="button" tabindex="0" aria-label="Open mistake slide" data-action="slide" data-id="${safeId}" class="relative cursor-pointer overflow-hidden bg-slate-100 dark:bg-slate-950">
+                            <img src="${imgSrc}" alt="Mistake photo" loading="lazy" decoding="async" class="w-full max-h-64 object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none"></div>
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/60 text-white">${this.escapeHTML(item.subject)}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs ${this.getStatusBadgeClass(item.status)}">${safeStatus}</span>
+                            </div>
+                            <div class="absolute bottom-2.5 right-3 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/95 text-slate-900 shadow-sm inline-flex items-center gap-1">
+                                    <i data-lucide="maximize-2" class="w-3 h-3"></i> Open Slide
+                                </span>
+                            </div>
+                        </div>
+                    ` : `
+                        <div role="button" tabindex="0" aria-label="Open mistake slide" data-action="slide" data-id="${safeId}" class="relative cursor-pointer bg-gradient-to-br ${grad} p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700">${this.escapeHTML(item.subject)}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${this.getStatusBadgeClass(item.status)}">${safeStatus}</span>
+                            </div>
+                            <div class="font-medium text-sm sm:text-[15px] text-slate-900 dark:text-slate-100 leading-relaxed">
+                                ${this.renderMathText(item.problem)}
+                            </div>
+                            <div class="mt-3 flex justify-end opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                                    Open Slide <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </span>
+                            </div>
+                        </div>
+                    `}
+
+                    <div class="p-4 space-y-3">
+                        ${imgSrc ? `
+                            <div role="button" tabindex="0" data-action="slide" data-id="${safeId}" class="font-medium text-sm text-slate-900 dark:text-slate-100 leading-relaxed cursor-pointer">
+                                ${this.renderMathText(item.problem)}
+                            </div>
+                        ` : ''}
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300">
+                                ${this.escapeHTML(item.category)}
+                            </span>
+                        </div>
+
+                        ${item.reason ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">${this.renderMathText(item.reason)}</p>` : ''}
+
+                        <div class="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50/90 dark:bg-emerald-950/35 p-2.5 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/40">
+                            💡 ${this.renderMathText(item.avoidance || 'No takeaway recorded')}
+                        </div>
+
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <button type="button" data-action="practice" data-id="${safeId}" class="flex-1 py-2 px-3 min-h-[38px] rounded-full bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
+                                <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                                <span>Similar Qs${bankCount ? ` (${bankCount})` : ''}</span>
+                            </button>
+                            <button type="button" aria-label="View slide" data-action="slide" data-id="${safeId}" class="p-2 min-h-[38px] min-w-[38px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95 transition-transform">
+                                <i data-lucide="presentation" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" aria-label="Edit mistake" data-action="edit" data-id="${safeId}" class="p-2 min-h-[38px] min-w-[38px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-slate-500 hover:text-emerald-700 flex items-center justify-center active:scale-95 transition-transform">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" aria-label="Delete mistake" data-action="delete" data-id="${safeId}" class="p-2 min-h-[38px] min-w-[38px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-500 hover:text-rose-600 flex items-center justify-center active:scale-95 transition-transform">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }
+
+            renderCardsInitial(items) {
                 const container = document.getElementById('cardsView');
                 const empty = document.getElementById('emptyCardsState');
                 const loadMoreWrap = document.getElementById('pinLoadMoreWrap');
 
+                container.innerHTML = '';
+                this.renderedCount = 0;
+
                 if (items.length === 0) {
-                    container.innerHTML = '';
                     empty.classList.remove('hidden');
                     loadMoreWrap.classList.add('hidden');
                     return;
                 }
                 empty.classList.add('hidden');
+                this.appendCardBatch();
+            }
 
-                const slice = items.slice(0, this.renderLimit);
-                loadMoreWrap.classList.toggle('hidden', items.length <= this.renderLimit);
+            appendCardBatch() {
+                const container = document.getElementById('cardsView');
+                const loadMoreWrap = document.getElementById('pinLoadMoreWrap');
+                const nextSlice = this.currentFiltered.slice(this.renderedCount, this.renderedCount + this.batchSize);
+                if (!nextSlice.length) {
+                    loadMoreWrap.classList.add('hidden');
+                    return;
+                }
 
-                container.innerHTML = slice.map(item => {
-                    const bankCount = (item.practiceBank || []).length;
-                    const grad = this.getSubjectGradient(item.subject);
-                    const imgSrc = this.getItemImage(item);
-                    const safeId = this.escapeAttr(item.id);
-                    const safeStatus = this.escapeHTML(item.status);
-                    return `
-                    <article class="break-inside-avoid mb-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 group flex flex-col">
-                        ${imgSrc ? `
-                            <div role="button" tabindex="0" aria-label="Open mistake slide" data-action="slide" data-id="${safeId}" class="relative cursor-pointer overflow-hidden bg-slate-100 dark:bg-slate-950">
-                                <img src="${imgSrc}" alt="Mistake photo" loading="lazy" decoding="async" class="w-full max-h-64 object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none"></div>
-                                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white">${this.escapeHTML(item.subject)}</span>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-md shadow-xs ${this.getStatusBadgeClass(item.status)}">${safeStatus}</span>
-                                </div>
-                                <div class="absolute bottom-2.5 right-3 opacity-90 sm:opacity-0 group-hover:opacity-100 transition">
-                                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/90 text-slate-900 shadow-sm inline-flex items-center gap-1">
-                                        <i data-lucide="maximize-2" class="w-3 h-3"></i> Open Slide
-                                    </span>
-                                </div>
-                            </div>
-                        ` : `
-                            <div role="button" tabindex="0" aria-label="Open mistake slide" data-action="slide" data-id="${safeId}" class="relative cursor-pointer bg-gradient-to-br ${grad} p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80">
-                                <div class="flex items-center justify-between gap-2 mb-3">
-                                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700">${this.escapeHTML(item.subject)}</span>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${this.getStatusBadgeClass(item.status)}">${safeStatus}</span>
-                                </div>
-                                <div class="font-medium text-sm sm:text-[15px] text-slate-900 dark:text-slate-100 leading-relaxed">
-                                    ${this.renderMathText(item.problem)}
-                                </div>
-                                <div class="mt-3 flex justify-end opacity-80 sm:opacity-0 group-hover:opacity-100 transition">
-                                    <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
-                                        Open Slide <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        `}
+                const temp = document.createElement('div');
+                temp.innerHTML = nextSlice.map(i => this.buildPinCardHTML(i)).join('');
+                const frag = document.createDocumentFragment();
+                while (temp.firstElementChild) frag.appendChild(temp.firstElementChild);
+                container.appendChild(frag);
 
-                        <div class="p-4 space-y-3">
-                            ${imgSrc ? `
-                                <div role="button" tabindex="0" data-action="slide" data-id="${safeId}" class="font-medium text-sm text-slate-900 dark:text-slate-100 leading-relaxed cursor-pointer">
-                                    ${this.renderMathText(item.problem)}
-                                </div>
-                            ` : ''}
-
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300">
-                                    ${this.escapeHTML(item.category)}
-                                </span>
-                            </div>
-
-                            ${item.reason ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">${this.renderMathText(item.reason)}</p>` : ''}
-
-                            <div class="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50/90 dark:bg-emerald-950/35 p-2.5 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/40">
-                                💡 ${this.renderMathText(item.avoidance || 'No takeaway recorded')}
-                            </div>
-
-                            <div class="flex items-center gap-1.5 pt-1">
-                                <button type="button" data-action="practice" data-id="${safeId}" class="flex-1 py-2 px-3 min-h-[38px] rounded-full bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
-                                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                                    <span>Similar Qs${bankCount ? ` (${bankCount})` : ''}</span>
-                                </button>
-                                <button type="button" aria-label="View slide" data-action="slide" data-id="${safeId}" class="p-2 min-h-[38px] min-w-[38px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95 transition">
-                                    <i data-lucide="presentation" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" aria-label="Edit mistake" data-action="edit" data-id="${safeId}" class="p-2 min-h-[38px] min-w-[38px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-slate-500 hover:text-emerald-700 flex items-center justify-center active:scale-95 transition">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <button type="button" aria-label="Delete mistake" data-action="delete" data-id="${safeId}" class="p-2 min-h-[38px] min-w-[38px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-500 hover:text-rose-600 flex items-center justify-center active:scale-95 transition">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `}).join('');
+                this.renderedCount += nextSlice.length;
+                loadMoreWrap.classList.toggle('hidden', this.renderedCount >= this.currentFiltered.length);
+                if (window.lucide) lucide.createIcons();
             }
 
             renderTable(items) {
@@ -2465,10 +2854,10 @@ self.addEventListener('fetch', e => {
                     const imgSrc = this.getItemImage(item);
                     const safeId = this.escapeAttr(item.id);
                     return `
-                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition group">
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors group">
                         <td class="py-4 px-4 align-top border-r border-slate-100 dark:border-slate-800/60">
                             <div class="font-medium text-slate-800 dark:text-slate-100">${this.renderMathText(item.problem)}</div>
-                            ${imgSrc ? `<div class="relative inline-block mt-2"><img src="${imgSrc}" alt="Mistake photo" loading="lazy" decoding="async" data-action="lightbox" data-id="${safeId}" class="max-h-20 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer object-cover hover:scale-105 transition"></div>` : ''}
+                            ${imgSrc ? `<div class="relative inline-block mt-2"><img src="${imgSrc}" alt="Mistake photo" loading="lazy" decoding="async" data-action="lightbox" data-id="${safeId}" class="max-h-20 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer object-cover"></div>` : ''}
                             <div class="mt-2.5 flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${this.getStatusBadgeClass(item.status)}">${this.escapeHTML(item.status.toUpperCase())}</span>
                                 <span class="text-[10px] text-slate-400 font-mono">${this.escapeHTML(item.subject)}</span>
@@ -2489,7 +2878,7 @@ self.addEventListener('fetch', e => {
                         </td>
                         <td class="py-4 px-3 align-top text-center">
                             <div class="flex flex-col items-center gap-2">
-                                <button type="button" data-action="practice" data-id="${safeId}" class="w-full py-1.5 px-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1 transition">
+                                <button type="button" data-action="practice" data-id="${safeId}" class="w-full py-1.5 px-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1">
                                     <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                                     <span>Practice${bankCount ? ` (${bankCount})` : ''}</span>
                                 </button>
@@ -2510,7 +2899,8 @@ self.addEventListener('fetch', e => {
                 const total = this.items.length || 1;
 
                 reasonBars.innerHTML = Object.entries(counts).map(([reason, cnt]) => {
-                    const pct = Math.round((cnt / total) * 100);
+                    const ratio = cnt / total;
+                    const pct = Math.round(ratio * 100);
                     return `
                         <div>
                             <div class="flex justify-between text-xs font-medium mb-1">
@@ -2518,7 +2908,7 @@ self.addEventListener('fetch', e => {
                                 <span>${cnt} (${pct}%)</span>
                             </div>
                             <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                <div class="h-full bg-emerald-700 rounded-full" style="width: ${pct}%"></div>
+                                <div class="h-full w-full origin-left bg-emerald-700 rounded-full" style="transform: scaleX(${ratio.toFixed(3)})"></div>
                             </div>
                         </div>`;
                 }).join('') || '<p class="text-xs text-slate-400">No data yet.</p>';
@@ -2741,8 +3131,8 @@ self.addEventListener('fetch', e => {
             }
 
             async generatePracticeQuestion() {
-                if (this.apiKeys.length === 0) {
-                    this.toast('Add an API key in Controls → AI Pool, or copy the prompt to another AI.', 'error');
+                if (!this.hasAnyAIConfigured()) {
+                    this.toast('Add an AI key/provider in Controls → AI Pool, or copy the prompt to another AI.', 'error');
                     return;
                 }
                 const item = this.items.find(i => i.id === this.activePracticeId);
@@ -2783,9 +3173,10 @@ IMPORTANT: Return ONLY raw valid JSON (no markdown fences) with these exact keys
   "solution": "Complete step-by-step solution using LaTeX $...$ or $$...$$"
 }`;
 
-                    const rawText = await this.callGeminiWithFailover(
-                        [{ text: systemPrompt }],
-                        { temperature: 0.7 },
+                    const rawText = await this.callAIWithFailover(
+                        systemPrompt,
+                        null,
+                        0.7,
                         (msg) => { loadingText.innerText = msg; }
                     );
 
@@ -3021,7 +3412,6 @@ IMPORTANT: Return ONLY raw valid JSON (no markdown fences) with these exact keys
 
             async saveMistake(e) {
                 e.preventDefault();
-                // Wait for any in-flight image compression so fast saves never drop photos
                 if (this.imageProcessingPromise) await this.imageProcessingPromise;
 
                 const id = document.getElementById('mistakeId').value;
@@ -3188,16 +3578,16 @@ IMPORTANT: Return ONLY raw valid JSON (no markdown fences) with these exact keys
                 document.getElementById('removeImgBtn').classList.add('hidden');
             }
 
-            /* --- Gemini AI Auto-Analysis --- */
+            /* --- Multi-Provider AI Auto-Analysis --- */
             async analyzeWithAI() {
                 if (this.imageProcessingPromise) await this.imageProcessingPromise;
 
-                if (!navigator.onLine || this.apiKeys.length === 0) {
+                if (!this.hasAnyAIConfigured()) {
                     if (this.activeImgBase64) {
-                        this.toast(!navigator.onLine ? 'Offline — switching to Local OCR!' : 'No API key — using Local OCR!', 'info');
+                        this.toast('No AI keys configured — using Local OCR!', 'info');
                         return this.runLocalOCR();
                     }
-                    this.toast('Add an API key in Controls → AI Pool, or attach a photo for Local OCR.', 'error');
+                    this.toast('Add an AI key in Controls → AI Pool, or attach a photo for Local OCR.', 'error');
                     return;
                 }
 
@@ -3217,6 +3607,7 @@ IMPORTANT: Return ONLY raw valid JSON (no markdown fences) with these exact keys
                 try {
                     const prompt = `You are a world-class academic tutor and diagnostic exam analyzer.
 Examine this problem and identify the student's mistake.
+${!this.activeImgBase64 ? `\nStudent's Problem Notes: ${currentProblemText}` : ''}
 
 Return ONLY a raw, valid JSON object without markdown fences, with these exact keys:
 {
@@ -3228,18 +3619,10 @@ Return ONLY a raw, valid JSON object without markdown fences, with these exact k
   "avoidance": "A 1-sentence actionable rule/mental-check to avoid this mistake in the future"
 }`;
 
-                    const parts = [{ text: prompt }];
-                    if (this.activeImgBase64) {
-                        const base64Data = this.activeImgBase64.split(',')[1];
-                        const mimeType = this.activeImgBase64.split(';')[0].split(':')[1] || 'image/jpeg';
-                        parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
-                    } else {
-                        parts.push({ text: `Student's Problem Notes: ${currentProblemText}` });
-                    }
-
-                    const fullText = await this.callGeminiWithFailover(
-                        parts,
-                        { temperature: 0.1 },
+                    const fullText = await this.callAIWithFailover(
+                        prompt,
+                        this.activeImgBase64 || null,
+                        0.1,
                         (msg) => { statusText.innerText = msg; }
                     );
 
@@ -3263,7 +3646,13 @@ Return ONLY a raw, valid JSON object without markdown fences, with these exact k
                     this.toast('Auto-filled all steps! Review and save.');
                     this.goToStep(2);
                 } catch (error) {
-                    console.error('Gemini Analysis Failed:', error);
+                    console.error('AI Analysis Failed:', error);
+                    if (!navigator.onLine && this.activeImgBase64) {
+                        this.toast('Offline — falling back to Local OCR!', 'info');
+                        loadingOverlay.classList.add('hidden');
+                        scanBtn.removeAttribute('disabled');
+                        return this.runLocalOCR();
+                    }
                     this.toast(`AI Error: ${error.message}`, 'error');
                 } finally {
                     loadingOverlay.classList.add('hidden');
@@ -3287,8 +3676,8 @@ Return ONLY a raw, valid JSON object without markdown fences, with these exact k
 
             loadDrillCard() {
                 const item = this.drillQueue[this.drillIndex];
-                const pct = Math.round(((this.drillIndex + 1) / this.drillQueue.length) * 100);
-                document.getElementById('drillProgressBar').style.width = `${pct}%`;
+                const ratio = (this.drillIndex + 1) / this.drillQueue.length;
+                document.getElementById('drillProgressBar').style.transform = `scaleX(${ratio.toFixed(3)})`;
                 document.getElementById('drillSubjectBadge').innerText = item.subject + " • " + item.category;
                 document.getElementById('drillCounter').innerText = `${this.drillIndex + 1} / ${this.drillQueue.length}`;
                 document.getElementById('drillProblem').innerHTML = this.renderMathText(item.problem);
